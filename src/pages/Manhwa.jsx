@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react'
 import {Link,useParams} from 'react-router-dom'
 import {supabase} from '../lib/supabase'
 import {Cover,STATUS} from './Home'
-import {chLabel} from '../lib/labels'
+import {chLabel,chCount} from '../lib/labels'
 
 export default function Manhwa(){
   const {slug}=useParams(); const [m,setM]=useState(),[groups,setG]=useState([]),[chs,setC]=useState([]),[miss,setMiss]=useState(false)
@@ -11,7 +11,7 @@ export default function Manhwa(){
     if(!data) return setMiss(true)
     setM(data)
     const g=await supabase.from('chapter_groups').select('*').eq('manhwa_id',data.id).order('sort_order')
-    const c=await supabase.from('chapters').select('id,number,title,kind,group_id,page_count').eq('manhwa_id',data.id).eq('published',true).order('number')
+    const c=await supabase.from('chapters').select('id,number,number_end,title,kind,group_id,page_count').eq('manhwa_id',data.id).eq('published',true).order('number')
     setG(g.data||[]);setC(c.data||[])})()},[slug])
   if(miss) return <p className="empty">Este manhwa no existe. <Link to="/">Volver al inicio</Link></p>
   if(!m) return <p className="empty">Cargando…</p>
@@ -22,7 +22,7 @@ export default function Manhwa(){
     <div className="cov big"><Cover m={m}/></div>
     <div><h1>{m.title}</h1>{m.alt_title&&<p className="alt">{m.alt_title}</p>}
       <dl><dt>Autor</dt><dd>{m.author||'—'}</dd><dt>Artista</dt><dd>{m.artist||'—'}</dd><dt>Estado</dt><dd>{STATUS[m.status]}</dd>
-        <dt>Publicado</dt><dd>{m.published_on?new Date(m.published_on+'T00:00').toLocaleDateString('es-PE'):'—'}</dd><dt>Capítulos</dt><dd>{main.length}</dd>{extras.length>0&&<><dt>Extras</dt><dd>{extras.length}</dd></>}</dl>
+        <dt>Publicado</dt><dd>{m.published_on?new Date(m.published_on+'T00:00').toLocaleDateString('es-PE'):'—'}</dd><dt>Capítulos</dt><dd>{main.reduce((s,c)=>s+chCount(c),0)}</dd>{extras.length>0&&<><dt>Extras</dt><dd>{extras.reduce((s,c)=>s+chCount(c),0)}</dd></>}</dl>
       <p className="tags">{m.genres?.map(g=><span key={g}>{g}</span>)}</p>
       <p className="syn">{m.synopsis}</p>
       {(main[0]||chs[0])&&<Link className="btn" to={`/read/${(main[0]||chs[0]).id}`}>Empezar a leer</Link>}</div>

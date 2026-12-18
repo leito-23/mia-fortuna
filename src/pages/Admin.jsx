@@ -116,7 +116,7 @@ function Chapters(){
       if(it.err||it.number===''){out.push(`${it.f.name}: omitido (${it.err||'falta número'})`);continue}
       const id=crypto.randomUUID(),path=`${mid}/${id}.pdf`
       try{const pages=await pageCount(it.f);await storage.upload('chapters',path,it.f)
-        const {error}=await supabase.from('chapters').insert({id,manhwa_id:mid,group_id:gsel||null,number:Number(it.number),kind:it.kind,title:it.title||(it.end&&Number(it.end)>Number(it.number)?`${it.kind==='extra'?'Extras':'Capítulos'} ${it.number}-${it.end}`:null),pdf_path:path,file_size:it.f.size,page_count:pages})
+        const {error}=await supabase.from('chapters').insert({id,manhwa_id:mid,group_id:gsel||null,number:Number(it.number),number_end:it.end&&Number(it.end)>Number(it.number)?Number(it.end):null,kind:it.kind,title:it.title||(it.end&&Number(it.end)>Number(it.number)?`${it.kind==='extra'?'Extras':'Capítulos'} ${it.number}-${it.end}`:null),pdf_path:path,file_size:it.f.size,page_count:pages})
         if(error){await storage.remove('chapters',[path]).catch(()=>{});throw error}
         out.push(`${it.kind==='extra'?'Extra':'Capítulo'} ${it.number}${it.end?`-${it.end}`:''}: subido`)}catch(e){out.push(`${it.kind==='extra'?'Extra':'Capítulo'} ${it.number}: ${e.code==='23505'?'ese número ya existe en este tipo':e.message}`)}
       setLog([...out])}
