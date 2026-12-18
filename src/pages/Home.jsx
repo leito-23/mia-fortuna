@@ -22,7 +22,7 @@ export default function Home(){
   const [list,setList]=useState(null),[ups,setUps]=useState([]),[genre,setGenre]=useState(''),[status,setStatus]=useState('')
   useEffect(()=>{(async()=>{
     const a=await supabase.from('manhwa_list').select('*').order('created_at',{ascending:false})
-    const b=await supabase.from('chapters').select('id,number,title,kind,created_at,manhwas(slug,title,cover_path)').eq('published',true).order('created_at',{ascending:false}).limit(8)
+    const b=await supabase.from('chapters').select('id,number,number_end,title,kind,created_at,manhwas(slug,title,cover_path)').eq('published',true).order('created_at',{ascending:false}).limit(8)
     setList(a.data||[]);setUps(b.data||[])})()},[])
   useEffect(()=>{if(list&&(sp.get('q')||sp.get('cat')))document.getElementById('catalogo')?.scrollIntoView({behavior:'smooth'})},[list,sp])
   if(!configured) return <div className="empty"><h2>Falta configurar Supabase</h2><p>Revisa tu archivo <code>.env</code>.</p></div>

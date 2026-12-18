@@ -126,7 +126,10 @@ function Chapters(){
     await supabase.from('chapters').update({file_size:f.size,page_count:await pageCount(f),updated_at:new Date().toISOString()}).eq('id',c.id);load()}
   async function remove(c){if(!confirm(`¿Eliminar ${chLabel(c)}?`))return
     await storage.remove('chapters',[c.pdf_path]);await supabase.from('chapters').delete().eq('id',c.id);load()}
-  const upd=(id,patch)=>supabase.from('chapters').update(patch).eq('id',id).then(load)
+  const upd=(id,patch)=>supabase.from('chapters').update(patch).eq('id',id).then(({error})=>{if(error)alert(error.code==='23505'?'Ese número ya existe en este tipo':error.message);load()})
+  const editNum=(c,k,v)=>{const val=v===''?null:Number(v);if(k==='number'&&val===null)return load()
+    if(val===(k==='number'?Number(c.number):c[k]==null?null:Number(c[k])))return
+    upd(c.id,{[k]:val})}
   async function addGroup(){const name=prompt('Nombre del grupo (por ejemplo, Capítulos 1-10):');if(name)await supabase.from('chapter_groups').insert({manhwa_id:mid,name,sort_order:groups.length});load()}
   async function renameGroup(g){const name=prompt('Nuevo nombre:',g.name);if(name)await supabase.from('chapter_groups').update({name}).eq('id',g.id);load()}
   async function delGroup(g){if(confirm(`¿Eliminar el grupo "${g.name}"? Sus capítulos se conservan sin grupo.`)){await supabase.from('chapter_groups').delete().eq('id',g.id);load()}}
@@ -144,8 +147,10 @@ function Chapters(){
         <td><input value={it.title} onChange={e=>setQ(q.map((x,j)=>j===i?{...x,title:e.target.value}:x))}/></td></tr>)}</tbody></table>
       <button disabled={busy} onClick={uploadAll}>{busy?'Subiendo…':`Subir ${q.length} archivo(s)`}</button></>}
     {log.map((l,i)=><p key={i} className="muted">{l}</p>)}
-    <h2>Capítulos</h2><table><thead><tr><th>Tipo</th><th>Desde</th><th>Título</th><th>Grupo</th><th>Págs.</th><th>Tamaño</th><th>Visible</th><th/></tr></thead><tbody>{chs.map(c=><tr key={c.id}>
-      <td><select value={c.kind||'main'} onChange={e=>upd(c.id,{kind:e.target.value})}><option value="main">Capítulo</option><option value="extra">Extra</option></select></td><td>{c.number}</td><td>{c.title||'—'}</td>
+    <h2>Capítulos</h2><table><thead><tr><th>Tipo</th><th>Desde</th><th>Hasta</th><th>Título</th><th>Grupo</th><th>Págs.</th><th>Tamaño</th><th>Visible</th><th/></tr></thead><tbody>{chs.map(c=><tr key={c.id}>
+      <td><select value={c.kind||'main'} onChange={e=>upd(c.id,{kind:e.target.value})}><option value="main">Capítulo</option><option value="extra">Extra</option></select></td><td><input className="mini" type="number" step="any" defaultValue={c.number} onBlur={e=>editNum(c,'number',e.target.value)}/></td>
+      <td><input className="mini" type="number" step="any" defaultValue={c.number_end??''} placeholder="—" onBlur={e=>editNum(c,'number_end',e.target.value)}/></td>
+      <td><input defaultValue={c.title||''} placeholder="(sin título)" onBlur={e=>{if((e.target.value||null)!==(c.title||null))upd(c.id,{title:e.target.value.trim()||null})}}/></td>
       <td><select value={c.group_id||''} onChange={e=>upd(c.id,{group_id:e.target.value||null})}><option value="">Sin grupo</option>{groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></td>
       <td>{c.page_count}</td><td>{fmt(c.file_size)}</td>
       <td><input type="checkbox" checked={c.published} onChange={e=>upd(c.id,{published:e.target.checked})}/></td>

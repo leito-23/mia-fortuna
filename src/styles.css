@@ -80,3 +80,6 @@ footer{margin-top:2.5rem;color:var(--muted);font-size:.8rem;text-align:center}
 table{width:100%;border-collapse:collapse;margin:1rem 0;display:block;overflow-x:auto}th,td{text-align:left;padding:.5rem;border-bottom:1px solid var(--line);white-space:nowrap}.danger{border-color:var(--r3);color:var(--r3)}.danger:hover:not(:disabled){background:var(--r3);color:#fff}
 @media(max-width:640px){.fm{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Campos cortos editables en la tabla de capítulos */
+.mini{width:5rem}
