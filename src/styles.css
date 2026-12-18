@@ -83,3 +83,8 @@ table{width:100%;border-collapse:collapse;margin:1rem 0;display:block;overflow-x
 
 /* Campos cortos editables en la tabla de capítulos */
 .mini{width:5rem}
+
+/* Imagen que reemplaza al MF cuando no hay portada */
+.mf{width:60%;max-width:140px;height:auto;object-fit:contain;opacity:1}
+.ic .mf{width:70%;max-width:none}
+.nocover{opacity:1;background:var(--gs,#fde4e8)}

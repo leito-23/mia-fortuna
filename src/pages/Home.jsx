@@ -4,17 +4,20 @@ import {Link,useSearchParams} from 'react-router-dom'
 import {supabase,configured} from '../lib/supabase'
 import {storage} from '../lib/storage'
 
+// Imagen que reemplaza al "MF": pon tu archivo en la carpeta public con el nombre mf.png
+const MF=import.meta.env.BASE_URL+'mf.png'
+const Mf=()=><img className="mf" src={MF} alt="Mia Fortuna" onError={e=>{e.currentTarget.replaceWith(document.createTextNode('MF'))}}/>
 export const STATUS={ongoing:'En emisión',finished:'Finalizado',paused:'Pausado'}
 export function Cover({m}){
   const u=storage.url('covers',m.cover_path)
-  return u?<img src={u} alt={`Portada de ${m.title}`} loading="lazy"/>:<div className="nocover">MF</div>
+  return u?<img src={u} alt={`Portada de ${m.title}`} loading="lazy"/>:<div className="nocover"><Mf/></div>
 }
 export function Card({m}){
   return <Link to={`/manhwa/${m.slug}`} className="card">
     <div className="cov"><Cover m={m}/><span className="chip">{STATUS[m.status]}</span></div>
     <h3>{m.title}</h3><p>{m.chapter_count} cap.{m.genres?.[0]&&` · ${m.genres[0]}`}</p></Link>
 }
-const Item=({to,m,title,sub,on})=><Link to={to} className={'it'+(on?' on':'')}><span className="ic">{m?.cover_path?<img src={storage.url('covers',m.cover_path)} alt=""/>:'MF'}</span><div><b>{title}</b><small>{sub}</small></div></Link>
+const Item=({to,m,title,sub,on})=><Link to={to} className={'it'+(on?' on':'')}><span className="ic">{m?.cover_path?<img src={storage.url('covers',m.cover_path)} alt=""/>:<Mf/>}</span><div><b>{title}</b><small>{sub}</small></div></Link>
 const cut=(s,n)=>!s?'':s.length>n?s.slice(0,n)+'…':s
 
 export default function Home(){
